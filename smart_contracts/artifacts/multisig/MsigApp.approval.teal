@@ -1,0 +1,132 @@
+#pragma version 11
+#pragma typetrack false
+
+// @algorandfoundation/algorand-typescript/arc4/index.d.ts::Contract.approvalProgram() -> uint64:
+main:
+    intcblock 1 0
+    // smart_contracts/multisig/msig.app.algo.ts:14
+    // export class MsigApp extends Contract {
+    pushbytess 0x46f76533 0x2487c32c 0xd324bea4 // method "updateApplication()void", method "deleteApplication()void", method "createApplication(address)void"
+    txna ApplicationArgs 0
+    match main_updateApplication_route@2 main_deleteApplication_route@3 main_createApplication_route@4
+    err
+
+main_createApplication_route@4:
+    // smart_contracts/multisig/msig.app.algo.ts:20
+    // createApplication(admin: Account): void {
+    txn OnCompletion
+    !
+    txn ApplicationID
+    !
+    &&
+    assert // OnCompletion must be NoOp && can only call when creating
+    b createApplication
+
+main_deleteApplication_route@3:
+    // smart_contracts/multisig/msig.app.algo.ts:40
+    // deleteApplication(): void {
+    txn OnCompletion
+    pushint 5 // DeleteApplication
+    ==
+    txn ApplicationID
+    &&
+    assert // OnCompletion must be DeleteApplication && can only call when not creating
+    b deleteApplication
+
+main_updateApplication_route@2:
+    // smart_contracts/multisig/msig.app.algo.ts:32
+    // updateApplication(): void {
+    txn OnCompletion
+    pushint 4 // UpdateApplication
+    ==
+    txn ApplicationID
+    &&
+    assert // OnCompletion must be UpdateApplication && can only call when not creating
+    b updateApplication
+
+
+// smart_contracts/multisig/msig.app.algo.ts::MsigApp.createApplication[routing]() -> void:
+createApplication:
+    // smart_contracts/multisig/msig.app.algo.ts:20
+    // createApplication(admin: Account): void {
+    txna ApplicationArgs 1
+    len
+    pushint 32 // 32
+    ==
+    assert // invalid number of bytes for arc4.static_array<arc4.uint8, 32>
+    intc_0 // 1
+    return
+
+
+// smart_contracts/multisig/msig.app.algo.ts::MsigApp.updateApplication[routing]() -> void:
+updateApplication:
+    // smart_contracts/multisig/msig.app.algo.ts:33
+    // this.onlyAdmin();
+    callsub onlyAdmin
+    // smart_contracts/multisig/msig.app.algo.ts:32
+    // updateApplication(): void {
+    intc_0 // 1
+    return
+
+
+// smart_contracts/multisig/msig.app.algo.ts::MsigApp.deleteApplication[routing]() -> void:
+deleteApplication:
+    // smart_contracts/multisig/msig.app.algo.ts:41
+    // this.onlyAdmin();
+    callsub onlyAdmin
+    // smart_contracts/multisig/msig.app.algo.ts:44-49
+    // itxn.payment({
+    //   amount: 0,
+    //   receiver: Global.creatorAddress,
+    //   closeRemainderTo: Global.creatorAddress,
+    //   fee: 0,
+    // }).submit();
+    itxn_begin
+    // smart_contracts/multisig/msig.app.algo.ts:46
+    // receiver: Global.creatorAddress,
+    global CreatorAddress
+    // smart_contracts/multisig/msig.app.algo.ts:47
+    // closeRemainderTo: Global.creatorAddress,
+    dup
+    itxn_field CloseRemainderTo
+    itxn_field Receiver
+    // smart_contracts/multisig/msig.app.algo.ts:45
+    // amount: 0,
+    intc_1 // 0
+    itxn_field Amount
+    // smart_contracts/multisig/msig.app.algo.ts:44-49
+    // itxn.payment({
+    //   amount: 0,
+    //   receiver: Global.creatorAddress,
+    //   closeRemainderTo: Global.creatorAddress,
+    //   fee: 0,
+    // }).submit();
+    intc_0 // 1
+    itxn_field TypeEnum
+    // smart_contracts/multisig/msig.app.algo.ts:48
+    // fee: 0,
+    intc_1 // 0
+    itxn_field Fee
+    // smart_contracts/multisig/msig.app.algo.ts:44-49
+    // itxn.payment({
+    //   amount: 0,
+    //   receiver: Global.creatorAddress,
+    //   closeRemainderTo: Global.creatorAddress,
+    //   fee: 0,
+    // }).submit();
+    itxn_submit
+    // smart_contracts/multisig/msig.app.algo.ts:40
+    // deleteApplication(): void {
+    intc_0 // 1
+    return
+
+
+// smart_contracts/multisig/msig.app.algo.ts::MsigApp.onlyAdmin() -> void:
+onlyAdmin:
+    // smart_contracts/multisig/msig.app.algo.ts:54
+    // assert(Txn.sender === Global.creatorAddress);
+    txn Sender
+    global CreatorAddress
+    ==
+    assert
+    retsub
